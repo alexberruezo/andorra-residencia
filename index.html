@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0F6E56">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Andorra AD">
+<title>Andorra Residencia</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: #f0f0ec; min-height: 100vh; padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+
+  .header { background: #fff; border-bottom: 0.5px solid rgba(0,0,0,0.12); padding: 52px 20px 12px; position: sticky; top: 0; z-index: 10; }
+  .header-top { display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { font-size: 17px; font-weight: 600; color: #111; display: flex; align-items: center; gap: 6px; }
+  .header-sub { font-size: 12px; color: #888; margin-top: 2px; }
+  .user-pill { font-size: 12px; padding: 5px 12px; border: 0.5px solid rgba(15,110,86,0.4); border-radius: 20px; background: #E1F5EE; color: #0F6E56; display: flex; align-items: center; gap: 5px; font-weight: 500; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #1D9E75; flex-shrink: 0; }
+
+  .alert-banner { margin: 10px 14px; padding: 11px 14px; background: #FAEEDA; border-radius: 10px; border: 0.5px solid #EF9F27; display: flex; align-items: flex-start; gap: 10px; }
+  .alert-banner.hidden { display: none; }
+  .alert-text { font-size: 13px; color: #633806; line-height: 1.45; }
+  .alert-text strong { color: #412402; display: block; margin-bottom: 1px; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 12px 14px; }
+  .stat-card { background: #fff; border-radius: 12px; padding: 14px; border: 0.5px solid rgba(0,0,0,0.08); }
+  .stat-label { font-size: 11px; color: #888; margin-bottom: 4px; }
+  .stat-value { font-size: 28px; font-weight: 600; color: #111; line-height: 1; }
+  .stat-sub { font-size: 11px; color: #aaa; margin-top: 3px; }
+
+  .section { padding: 0 14px; margin-bottom: 16px; }
+  .section-title { font-size: 11px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+
+  .year-card { background: #fff; border-radius: 12px; padding: 14px; border: 0.5px solid rgba(0,0,0,0.08); }
+  .year-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+  .month-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .month-dot { width: 100%; aspect-ratio: 1; border-radius: 3px; background: #e8e8e4; }
+  .month-dot.partial { background: #9FE1CB; }
+  .month-dot.full { background: #1D9E75; }
+  .month-dot.current { box-shadow: 0 0 0 1.5px #0F6E56; }
+  .month-lbl { font-size: 8px; color: #bbb; }
+  .legend { display: flex; gap: 14px; margin-top: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 4px; font-size: 10px; color: #999; }
+  .legend-dot { width: 9px; height: 9px; border-radius: 2px; }
+
+  .entries-list { display: flex; flex-direction: column; gap: 7px; }
+  .entry-item { background: #fff; border: 0.5px solid rgba(0,0,0,0.08); border-radius: 12px; padding: 11px 13px; display: flex; align-items: center; gap: 11px; }
+  .entry-icon { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .entry-icon i { font-size: 18px; }
+  .entry-info { flex: 1; min-width: 0; }
+  .entry-name { font-size: 13px; font-weight: 500; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .entry-meta { font-size: 11px; color: #999; margin-top: 2px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .geo-tag { color: #1D9E75; font-size: 10px; font-weight: 500; }
+  .entry-link { color: #ccc; font-size: 18px; flex-shrink: 0; text-decoration: none; padding: 4px; }
+  .entry-link:hover { color: #0F6E56; }
+
+  .empty-state { padding: 40px 16px; text-align: center; }
+  .empty-state i { font-size: 36px; color: #ccc; display: block; margin-bottom: 8px; }
+  .empty-state p { font-size: 14px; color: #aaa; }
+
+  .upload-card { background: #fff; border: 0.5px solid rgba(0,0,0,0.08); border-radius: 14px; padding: 16px; }
+  .type-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+  .type-btn { padding: 11px 8px; border: 0.5px solid rgba(0,0,0,0.12); border-radius: 10px; background: #fff; color: #777; font-size: 12px; cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: all 0.15s; font-family: inherit; }
+  .type-btn i { font-size: 22px; }
+  .type-btn.active { border-color: #0F6E56; border-width: 1.5px; color: #0F6E56; background: #f0faf7; }
+
+  .upload-zone { border: 1.5px dashed rgba(0,0,0,0.2); border-radius: 10px; padding: 22px 16px; text-align: center; cursor: pointer; background: #fafaf8; transition: all 0.2s; }
+  .upload-zone:active { background: #E1F5EE; border-color: #1D9E75; }
+  .upload-zone i { font-size: 30px; color: #bbb; display: block; margin-bottom: 6px; }
+  .upload-zone .uz-title { font-size: 14px; color: #555; font-weight: 500; }
+  .upload-zone .uz-sub { font-size: 11px; color: #bbb; margin-top: 3px; }
+  .upload-zone.has-file { border-color: #1D9E75; background: #f0faf7; }
+  .upload-zone.has-file i { color: #1D9E75; }
+  .upload-zone.has-file .uz-title { color: #0F6E56; }
+  input[type="file"] { display: none; }
+
+  .photo-preview { width: 100%; max-height: 160px; object-fit: cover; border-radius: 9px; margin-top: 10px; display: none; }
+
+  .notes-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .notes-input { flex: 1; padding: 10px 12px; border: 0.5px solid rgba(0,0,0,0.15); border-radius: 9px; font-size: 13px; background: #fff; color: #111; font-family: inherit; }
+  .notes-input:focus { outline: none; border-color: #1D9E75; }
+
+  .geo-row { margin-top: 8px; font-size: 11px; color: #aaa; display: flex; align-items: center; gap: 5px; }
+  .geo-row.ok { color: #1D9E75; }
+  .geo-row i { font-size: 14px; }
+
+  .progress-wrap { margin-top: 10px; display: none; }
+  .progress-label { font-size: 12px; color: #888; margin-bottom: 4px; }
+  .progress-bar { height: 4px; background: #e8e8e4; border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #1D9E75; border-radius: 2px; transition: width 0.4s; }
+
+  .submit-btn { width: 100%; margin-top: 12px; padding: 14px; background: #0F6E56; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit; transition: opacity 0.2s; }
+  .submit-btn:active { opacity: 0.85; }
+  .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .month-section { margin-bottom: 18px; }
+  .month-header { font-size: 12px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+
+  .tab-bar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 0.5px solid rgba(0,0,0,0.1); display: flex; padding: 8px 0; padding-bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 20; }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 0; }
+  .tab i { font-size: 24px; color: #bbb; transition: color 0.15s; }
+  .tab span { font-size: 10px; color: #bbb; transition: color 0.15s; }
+  .tab.active i, .tab.active span { color: #0F6E56; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .toast { position: fixed; bottom: calc(80px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(10px); background: #0F6E56; color: white; padding: 11px 22px; border-radius: 22px; font-size: 13px; font-weight: 500; opacity: 0; transition: all 0.3s; pointer-events: none; white-space: nowrap; z-index: 100; box-shadow: 0 4px 16px rgba(15,110,86,0.3); }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .sign-in-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 40px 32px; text-align: center; background: #fff; }
+  .app-icon { width: 80px; height: 80px; background: #0F6E56; border-radius: 22px; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; }
+  .app-icon i { font-size: 40px; color: white; }
+  .sign-in-screen h2 { font-size: 24px; font-weight: 700; margin-bottom: 10px; color: #111; }
+  .sign-in-screen .tagline { font-size: 15px; color: #777; margin-bottom: 8px; line-height: 1.5; }
+  .sign-in-screen .features { text-align: left; background: #f8f8f5; border-radius: 12px; padding: 16px; margin-bottom: 28px; width: 100%; }
+  .feature-item { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #555; padding: 5px 0; }
+  .feature-item i { font-size: 18px; color: #1D9E75; flex-shrink: 0; }
+  .google-btn { display: flex; align-items: center; gap: 12px; padding: 14px 28px; background: #fff; border: 1px solid rgba(0,0,0,0.2); border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; color: #111; font-family: inherit; width: 100%; justify-content: center; transition: background 0.15s; }
+  .google-btn:active { background: #f5f5f5; }
+  .google-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+  .privacy-note { font-size: 11px; color: #bbb; margin-top: 14px; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<div id="sign-in-screen" class="sign-in-screen">
+  <div class="app-icon"><i class="ti ti-shield-check"></i></div>
+  <h2>Andorra Residencia</h2>
+  <p class="tagline">Pruebas de residencia fiscal, siempre organizadas.</p>
+  <div class="features">
+    <div class="feature-item"><i class="ti ti-camera"></i>Foto diaria con GPS automático</div>
+    <div class="feature-item"><i class="ti ti-file-invoice"></i>Tickets, recibos y documentos</div>
+    <div class="feature-item"><i class="ti ti-brand-google-drive"></i>Todo guardado en tu Google Drive</div>
+    <div class="feature-item"><i class="ti ti-calendar-stats"></i>Historial por mes y año</div>
+  </div>
+  <button class="google-btn" onclick="handleSignIn()">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+      <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+    </svg>
+    Continuar con Google
+  </button>
+  <p class="privacy-note">Solo accede a la carpeta "Andorra Residencia"<br>que crea esta app en tu Drive.</p>
+</div>
+
+<div id="main-app" style="display:none;">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <h1><i class="ti ti-shield-check" style="color:#0F6E56; font-size:18px;"></i>Andorra Residencia</h1>
+        <div class="header-sub" id="header-sub">Conectado a Google Drive</div>
+      </div>
+      <div class="user-pill"><span class="status-dot"></span><span id="user-name">Alex</span></div>
+    </div>
+  </div>
+
+  <div id="today-alert" class="alert-banner hidden">
+    <i class="ti ti-bell" style="font-size:20px; color:#854F0B; flex-shrink:0; margin-top:1px;"></i>
+    <div class="alert-text"><strong>Foto del día pendiente</strong>Añade al menos una prueba de hoy para mantener el registro activo.</div>
+  </div>
+
+  <div id="screen-home" class="screen active">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Días con prueba</div>
+        <div class="stat-value" id="stat-days">0</div>
+        <div class="stat-sub" id="stat-year">en 2026</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Documentos totales</div>
+        <div class="stat-value" id="stat-docs">0</div>
+        <div class="stat-sub">en Google Drive</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Actividad <span id="year-label">2026</span></div>
+      <div class="year-card">
+        <div class="year-grid" id="year-grid"></div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#1D9E75;"></div>Activo (10+)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#9FE1CB;"></div>Parcial</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#e8e8e4;"></div>Sin datos</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Últimas entradas</div>
+      <div class="entries-list" id="recent-entries">
+        <div class="empty-state"><i class="ti ti-folders"></i><p>Sin entradas aún.<br>Empieza añadiendo la foto de hoy.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-add" class="screen">
+    <div style="padding: 14px 14px 0;">
+      <div class="upload-card">
+        <div class="section-title" style="margin-bottom:10px;">Tipo de prueba</div>
+        <div class="type-grid">
+          <button class="type-btn active" data-type="foto_diaria" onclick="selectType(this)"><i class="ti ti-camera"></i>Foto del día</button>
+          <button class="type-btn" data-type="parking" onclick="selectType(this)"><i class="ti ti-parking"></i>Parking</button>
+          <button class="type-btn" data-type="compra" onclick="selectType(this)"><i class="ti ti-shopping-bag"></i>Ticket compra</button>
+          <button class="type-btn" data-type="luz" onclick="selectType(this)"><i class="ti ti-bolt"></i>Recibo FEDA</button>
+          <button class="type-btn" data-type="wifi" onclick="selectType(this)"><i class="ti ti-wifi"></i>Telecom / wifi</button>
+          <button class="type-btn" data-type="medico" onclick="selectType(this)"><i class="ti ti-stethoscope"></i>Médico / farmacia</button>
+          <button class="type-btn" data-type="banco" onclick="selectType(this)"><i class="ti ti-building-bank"></i>Extracto banco</button>
+          <button class="type-btn" data-type="padel" onclick="selectType(this)"><i class="ti ti-tennis"></i>Padel / gym</button>
+          <button class="type-btn" data-type="restaurante" onclick="selectType(this)"><i class="ti ti-tools-kitchen-2"></i>Restaurante / bar</button>
+          <button class="type-btn" data-type="otro" onclick="selectType(this)"><i class="ti ti-dots"></i>Otro</button>
+        </div>
+
+        <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+          <i class="ti ti-cloud-upload" id="upload-icon"></i>
+          <div class="uz-title" id="upload-title">Toca para añadir archivo</div>
+          <div class="uz-sub" id="upload-sub">Foto (cámara o galería) · PDF</div>
+          <input type="file" id="file-input" accept="image/*,application/pdf" onchange="handleFileSelect(event)">
+        </div>
+
+        <img id="photo-preview" class="photo-preview" alt="Vista previa">
+
+        <input type="text" class="notes-input" id="notes-input" placeholder="Notas: establecimiento, importe, etc.">
+
+        <div class="geo-row" id="geo-row">
+          <i class="ti ti-map-pin"></i><span id="geo-text">Obteniendo ubicación...</span>
+        </div>
+
+        <div class="progress-wrap" id="progress-wrap">
+          <div class="progress-label" id="progress-label">Subiendo a Drive...</div>
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+        </div>
+
+        <button class="submit-btn" id="submit-btn" onclick="handleUpload()">
+          <i class="ti ti-upload"></i>Guardar en Drive
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-history" class="screen">
+    <div style="padding: 14px 14px 0;" id="history-content">
+      <div class="empty-state"><i class="ti ti-folders"></i><p>Cargando historial...</p></div>
+    </div>
+  </div>
+</div>
+
+<nav class="tab-bar" id="tab-bar" style="display:none;">
+  <div class="tab active" onclick="switchTab('home',this)" id="tab-home">
+    <i class="ti ti-home"></i><span>Inicio</span>
+  </div>
+  <div class="tab" onclick="switchTab('add',this)" id="tab-add">
+    <i class="ti ti-plus"></i><span>Añadir</span>
+  </div>
+  <div class="tab" onclick="switchTab('history',this)" id="tab-history">
+    <i class="ti ti-history"></i><span>Historial</span>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://apis.google.com/js/api.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+const CLIENT_ID = '480782302358-2iv7rek0lq8bj76njnv82fa3047dkn61.apps.googleusercontent.com';
+const SCOPES = 'https://www.googleapis.com/auth/drive.file';
+const FOLDER_NAME = 'Andorra Residencia';
+
+let accessToken = null;
+let tokenClient = null;
+let folderId = null;
+let selectedType = 'foto_diaria';
+let selectedFile = null;
+let currentLat = null;
+let currentLng = null;
+let entries = [];
+
+const TYPE_CONFIG = {
+  foto_diaria:  { label: 'Foto del día',       icon: 'ti-camera',           bg: '#E1F5EE', color: '#0F6E56' },
+  parking:      { label: 'Parking',             icon: 'ti-parking',          bg: '#E6F1FB', color: '#185FA5' },
+  compra:       { label: 'Ticket compra',       icon: 'ti-shopping-bag',     bg: '#FAEEDA', color: '#854F0B' },
+  luz:          { label: 'Recibo FEDA',         icon: 'ti-bolt',             bg: '#FAEEDA', color: '#854F0B' },
+  wifi:         { label: 'Telecom / wifi',      icon: 'ti-wifi',             bg: '#EEEDFE', color: '#534AB7' },
+  medico:       { label: 'Médico / farmacia',   icon: 'ti-stethoscope',      bg: '#FCEBEB', color: '#A32D2D' },
+  banco:        { label: 'Extracto banco',      icon: 'ti-building-bank',    bg: '#EAF3DE', color: '#3B6D11' },
+  padel:        { label: 'Padel / gym',         icon: 'ti-tennis',           bg: '#E1F5EE', color: '#0F6E56' },
+  restaurante:  { label: 'Restaurante / bar',   icon: 'ti-tools-kitchen-2',  bg: '#FAEEDA', color: '#854F0B' },
+  otro:         { label: 'Otro',                icon: 'ti-dots',             bg: '#F1EFE8', color: '#5F5E5A' }
+};
+
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const MESES_CORTO = ['E','F','M','A','M','J','J','A','S','O','N','D'];
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function handleSignIn() {
+  if (!window.gapi || !window.google) { showToast('Cargando... inténtalo de nuevo'); return; }
+  gapi.load('client', async () => {
+    await gapi.client.init({
+      discoveryDocs: ['https://www.googleapis.com/discovery/v1/apis/drive/v3/rest']
+    });
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID,
+      scope: SCOPES,
+      callback: async (resp) => {
+        if (resp.error) { showToast('Error al conectar con Google'); return; }
+        accessToken = resp.access_token;
+        gapi.client.setToken({ access_token: accessToken });
+        await onSignedIn();
+      }
+    });
+    tokenClient.requestAccessToken({ prompt: 'consent' });
+  });
+}
+
+async function onSignedIn() {
+  document.getElementById('sign-in-screen').style.display = 'none';
+  document.getElementById('main-app').style.display = 'block';
+  document.getElementById('tab-bar').style.display = 'flex';
+  try {
+    const r = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+      headers: { Authorization: 'Bearer ' + accessToken }
+    });
+    const d = await r.json();
+    if (d.given_name) document.getElementById('user-name').textContent = d.given_name;
+  } catch {}
+  folderId = await getOrCreateFolder();
+  await loadEntries();
+  checkTodayAlert();
+  getGeolocation();
+  renderAll();
+}
+
+async function getOrCreateFolder() {
+  try {
+    const r = await gapi.client.drive.files.list({
+      q: `name='${FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`,
+      fields: 'files(id)'
+    });
+    if (r.result.files.length > 0) return r.result.files[0].id;
+    const cr = await gapi.client.drive.files.create({
+      resource: { name: FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' },
+      fields: 'id'
+    });
+    return cr.result.id;
+  } catch { return null; }
+}
+
+async function loadEntries() {
+  if (!folderId) return;
+  try {
+    const r = await gapi.client.drive.files.list({
+      q: `'${folderId}' in parents and trashed=false`,
+      fields: 'files(id,name,createdTime,description,webViewLink)',
+      orderBy: 'createdTime desc',
+      pageSize: 200
+    });
+    entries = r.result.files.map(f => {
+      let type = 'otro', notes = '', lat = null, lng = null;
+      try { const d = JSON.parse(f.description||'{}'); type=d.type||'otro'; notes=d.notes||''; lat=d.lat; lng=d.lng; } catch {}
+      const dt = new Date(f.createdTime);
+      return {
+        id: f.id,
+        name: f.name,
+        type, notes,
+        url: f.webViewLink,
+        lat, lng,
+        date: dt.toLocaleDateString('es-ES', {day:'2-digit',month:'2-digit',year:'numeric'}),
+        dateObj: dt
+      };
+    });
+  } catch(e) { console.error(e); }
+}
+
+function checkTodayAlert() {
+  const today = new Date().toLocaleDateString('es-ES', {day:'2-digit',month:'2-digit',year:'numeric'});
+  const hasToday = entries.some(e => e.date === today);
+  document.getElementById('today-alert').classList.toggle('hidden', hasToday);
+}
+
+function renderAll() {
+  renderStats();
+  renderYearGrid();
+  renderRecentEntries();
+  document.getElementById('year-label').textContent = new Date().getFullYear();
+  document.getElementById('stat-year').textContent = 'en ' + new Date().getFullYear();
+}
+
+function renderStats() {
+  const year = new Date().getFullYear();
+  const yearEntries = entries.filter(e => e.dateObj && e.dateObj.getFullYear() === year);
+  const days = new Set(yearEntries.map(e => e.date)).size;
+  document.getElementById('stat-days').textContent = days;
+  document.getElementById('stat-docs').textContent = entries.length;
+}
+
+function renderYearGrid() {
+  const year = new Date().getFullYear();
+  const now = new Date();
+  const byMonth = {};
+  entries.forEach(e => {
+    if (e.dateObj && e.dateObj.getFullYear() === year) {
+      const m = e.dateObj.getMonth();
+      byMonth[m] = (byMonth[m]||0) + 1;
+    }
+  });
+  document.getElementById('year-grid').innerHTML = MESES_CORTO.map((m,i) => {
+    const count = byMonth[i]||0;
+    const isCurrent = i === now.getMonth();
+    const cls = count >= 10 ? 'full' : count > 0 ? 'partial' : '';
+    const cur = isCurrent ? 'current' : '';
+    return `<div class="month-col"><div class="month-dot ${cls} ${cur}" title="${MESES[i]}: ${count} archivos"></div><div class="month-lbl">${m}</div></div>`;
+  }).join('');
+}
+
+function renderRecentEntries() {
+  const container = document.getElementById('recent-entries');
+  if (!entries.length) {
+    container.innerHTML = '<div class="empty-state"><i class="ti ti-folders"></i><p>Sin entradas aún.<br>Empieza añadiendo la foto de hoy.</p></div>';
+    return;
+  }
+  container.innerHTML = entries.slice(0,10).map(e => entryHTML(e)).join('');
+}
+
+function entryHTML(e) {
+  const cfg = TYPE_CONFIG[e.type] || TYPE_CONFIG.otro;
+  const geo = e.lat ? `<span class="geo-tag"><i class="ti ti-map-pin" style="font-size:10px;"></i> GPS</span>` : '';
+  const nameClean = e.name.replace(/_/g,' ').replace(/\.\w+$/, '');
+  return `<div class="entry-item">
+    <div class="entry-icon" style="background:${cfg.bg};"><i class="ti ${cfg.icon}" style="color:${cfg.color};"></i></div>
+    <div class="entry-info">
+      <div class="entry-name">${nameClean}</div>
+      <div class="entry-meta">${e.date} ${geo}${e.notes ? '· '+e.notes : ''}</div>
+    </div>
+    <a href="${e.url}" class="entry-link" target="_blank" rel="noopener"><i class="ti ti-external-link"></i></a>
+  </div>`;
+}
+
+function renderHistory() {
+  const container = document.getElementById('history-content');
+  if (!entries.length) {
+    container.innerHTML = '<div class="empty-state"><i class="ti ti-folders"></i><p>Sin entradas aún.</p></div>';
+    return;
+  }
+  const byMonth = {};
+  entries.forEach(e => {
+    if (!e.dateObj) return;
+    const key = `${e.dateObj.getFullYear()}-${String(e.dateObj.getMonth()+1).padStart(2,'0')}`;
+    if (!byMonth[key]) byMonth[key] = [];
+    byMonth[key].push(e);
+  });
+  container.innerHTML = Object.keys(byMonth).sort().reverse().map(key => {
+    const [yr, mo] = key.split('-');
+    const days = new Set(byMonth[key].map(e=>e.date)).size;
+    return `<div class="month-section">
+      <div class="month-header">${MESES[parseInt(mo)-1]} ${yr} · ${byMonth[key].length} archivos · ${days} días</div>
+      <div class="entries-list">${byMonth[key].map(e => entryHTML(e)).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+function selectType(btn) {
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedType = btn.dataset.type;
+  const isPhoto = ['foto_diaria','parking','compra','restaurante','padel'].includes(selectedType);
+  const inp = document.getElementById('file-input');
+  inp.accept = isPhoto ? 'image/*,application/pdf' : 'image/*,application/pdf';
+}
+
+function handleFileSelect(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  selectedFile = file;
+  const zone = document.getElementById('upload-zone');
+  zone.classList.add('has-file');
+  document.getElementById('upload-icon').className = 'ti ti-check';
+  document.getElementById('upload-title').textContent = file.name.length > 30 ? file.name.substring(0,30)+'…' : file.name;
+  document.getElementById('upload-sub').textContent = (file.size/1024/1024).toFixed(1) + ' MB';
+  if (file.type.startsWith('image/')) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = document.getElementById('photo-preview');
+      img.src = e.target.result;
+      img.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function getGeolocation() {
+  const row = document.getElementById('geo-row');
+  const txt = document.getElementById('geo-text');
+  if (!navigator.geolocation) { txt.textContent = 'GPS no disponible'; return; }
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      currentLat = pos.coords.latitude.toFixed(5);
+      currentLng = pos.coords.longitude.toFixed(5);
+      txt.textContent = `GPS ✓ (${currentLat}, ${currentLng})`;
+      row.classList.add('ok');
+    },
+    () => { txt.textContent = 'Permite acceso a ubicación para mayor validez'; }
+  );
+}
+
+async function handleUpload() {
+  if (!selectedFile) { showToast('Selecciona un archivo primero'); return; }
+  if (!accessToken || !folderId) { showToast('Conecta con Google primero'); return; }
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/\//g,'-');
+  const timeStr = now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}).replace(':','h');
+  const cfg = TYPE_CONFIG[selectedType];
+  const ext = selectedFile.name.split('.').pop().toLowerCase();
+  const fileName = `${cfg.label.replace(/ \//g,'-').replace(/ /g,'_')}_${dateStr}_${timeStr}.${ext}`;
+  const notes = document.getElementById('notes-input').value.trim();
+  const description = JSON.stringify({ type: selectedType, notes, lat: currentLat, lng: currentLng, ts: now.toISOString() });
+  const pw = document.getElementById('progress-wrap');
+  const pf = document.getElementById('progress-fill');
+  const pl = document.getElementById('progress-label');
+  pw.style.display = 'block';
+  pl.textContent = 'Preparando...';
+  pf.style.width = '15%';
+  try {
+    const metadata = { name: fileName, parents: [folderId], description };
+    const form = new FormData();
+    form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+    form.append('file', selectedFile);
+    pl.textContent = 'Subiendo a Drive...';
+    pf.style.width = '55%';
+    const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + accessToken },
+      body: form
+    });
+    if (!r.ok) throw new Error('Upload error');
+    pf.style.width = '100%';
+    pl.textContent = '¡Guardado!';
+    showToast('✓ Guardado en Google Drive');
+    await loadEntries();
+    checkTodayAlert();
+    renderAll();
+    setTimeout(() => {
+      resetForm();
+      switchTab('home', document.getElementById('tab-home'));
+    }, 900);
+  } catch(err) {
+    showToast('Error al subir. Inténtalo de nuevo.');
+    pw.style.display = 'none';
+  }
+  btn.disabled = false;
+}
+
+function resetForm() {
+  selectedFile = null;
+  const zone = document.getElementById('upload-zone');
+  zone.classList.remove('has-file');
+  document.getElementById('upload-icon').className = 'ti ti-cloud-upload';
+  document.getElementById('upload-title').textContent = 'Toca para añadir archivo';
+  document.getElementById('upload-sub').textContent = 'Foto (cámara o galería) · PDF';
+  document.getElementById('photo-preview').style.display = 'none';
+  document.getElementById('notes-input').value = '';
+  document.getElementById('progress-wrap').style.display = 'none';
+  document.getElementById('progress-fill').style.width = '0%';
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('[data-type="foto_diaria"]').classList.add('active');
+  selectedType = 'foto_diaria';
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  el.classList.add('active');
+  if (name === 'history') renderHistory();
+  if (name === 'add') getGeolocation();
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
